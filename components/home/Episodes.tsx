@@ -48,7 +48,7 @@ export default function Episodes() {
   }, []);
 
   const sentinelRef = useIntersectionObserver(
-    () => fetchNextPage(),
+    fetchNextPage,
     hasNextPage && !isFetchingNextPage,
   );
 
