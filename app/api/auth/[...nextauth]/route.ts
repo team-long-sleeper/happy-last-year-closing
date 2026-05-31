@@ -18,7 +18,7 @@ export const authOptions: AuthOptions = {
       }
 
       if (trigger === 'signIn' && account) {
-        const result = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/auth/signin`, {
+        const result = await fetch(`${process.env.API_BASE_URL}/auth/signin`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
