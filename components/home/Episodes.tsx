@@ -1,25 +1,25 @@
-import { getEpisodeListQueryFn } from '@/query/episodes';
-import { episodesKeys } from '@/query/key/episodes';
-import { useQuery } from '@tanstack/react-query';
 import { isSameDay } from 'date-fns';
-import { useSession } from 'next-auth/react';
 import AddTodayEpisode from './AddTodayEpisode';
 import EpisodeList from './EpisodeList';
 import DotsLoader from '@components/common/loading/DotsLoader';
 import Link from 'next/link';
 import QuickButton from '@components/common/buttons/QuickButton';
 import { useEffect, useState } from 'react';
+import useGetEpisodeListQuery from '@/query/episodes/useGetEpisodeList.query';
+import { useIntersectionObserver } from '@/hooks/useIntersectionObserver';
 
 export default function Episodes() {
   const [scrollY, setScrollY] = useState<number>(0);
 
-  const { data: session } = useSession();
+  const {
+    data: listData,
+    status: listStatus,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useGetEpisodeListQuery();
 
-  const { data: listData, status: listStatus } = useQuery({
-    queryKey: episodesKeys.base,
-    queryFn: getEpisodeListQueryFn,
-    enabled: !session?.user.needServiceLogin,
-  });
+  const episodes = listData?.pages.flatMap((page) => page.episodes) ?? [];
 
   useEffect(() => {
     if (listStatus !== 'success' || !listData) return;
@@ -47,14 +47,20 @@ export default function Episodes() {
     };
   }, []);
 
+  const sentinelRef = useIntersectionObserver(
+    () => fetchNextPage(),
+    hasNextPage && !isFetchingNextPage,
+  );
+
   return (
     <>
       {listStatus === 'success' && listData ? (
         <div className="pb-30 w-fit mx-auto ">
-          {listData.episodes.length === 0 || !isSameDay(listData.episodes[0].date, new Date()) ? (
+          {episodes.length === 0 || !isSameDay(episodes[0].date, new Date()) ? (
             <AddTodayEpisode />
           ) : null}
-          <EpisodeList episodes={listData.episodes} />
+          <EpisodeList episodes={episodes} />
+          <div ref={sentinelRef} style={{ height: 1 }} />
         </div>
       ) : (
         <div className="flex items-center justify-center w-full absolute bottom-1/2">

@@ -15,9 +15,9 @@ class EpisodeService {
       .catch((error) => {});
   }
 
-  async getEpisodesList(): Promise<EpisodeListRes> {
+  async getEpisodesList(cursor?: number): Promise<EpisodeListRes> {
     return await bffClient
-      .get('/episodes')
+      .get('/episodes', { params: { cursor } })
       .then((response) => response.data)
       .catch((error) => {
         console.log(error);

@@ -18,8 +18,10 @@ export async function POST(req: NextRequest) {
 }
 
 export async function GET(req: NextRequest) {
+  const cursor = req.nextUrl.searchParams.get('cursor');
+
   const { status, data, setCookie } = await proxyToService(req, {
-    url: '/episodes',
+    url: cursor ? `/episodes?cursor=${cursor}` : '/episodes',
     method: 'GET',
   });
 
