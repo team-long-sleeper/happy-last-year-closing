@@ -18,7 +18,7 @@ export async function POST(req: NextRequest) {
 }
 
 export async function GET(req: NextRequest) {
-  const cursor = req.nextUrl.searchParams.get('cursor');
+    url: cursor !== null && !isNaN(parseInt(cursor, 10)) ? `/episodes?cursor=${parseInt(cursor, 10)}` : '/episodes',
 
   const { status, data, setCookie } = await proxyToService(req, {
     url: cursor ? `/episodes?cursor=${cursor}` : '/episodes',
