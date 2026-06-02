@@ -2,7 +2,6 @@
 
 import { EpisodeListRes } from '@/types/episode.types';
 import { MateIcon, PlaceIcon } from '@assets/icons';
-import { formatSingleDate } from '@common/DateInput';
 import Icon from '@common/Icon';
 import EpisodePicture from './EpisodePicture';
 import { useContextMenu } from '@/hooks/useContextMenu';
@@ -13,7 +12,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import DateTitle from './DateTitle';
 
-export default function EpisodeList({ episodes }: EpisodeListRes) {
+export default function EpisodeList({ episodes }: Pick<EpisodeListRes, 'episodes'>) {
   const { getHandlers, position, close, isOpen, selectedEpisode } = useContextMenu();
   const [openModal, setOpenModal] = useState<boolean>(false);
   const [selected, setSelected] = useState<{ id: string; title: string } | null>();

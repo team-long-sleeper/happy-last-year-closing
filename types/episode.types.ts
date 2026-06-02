@@ -122,6 +122,7 @@ export const EpisodeItemSchema = EpisodeResSchema.extend({
 
 export const EpisodeListResSchema = z.object({
   episodes: z.array(EpisodeResSchema),
+  nextCursor: z.number().nullable(),
 });
 
 export const CheckTodayResSchema = z.object({
