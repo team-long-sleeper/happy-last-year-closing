@@ -14,7 +14,7 @@ type MenuProps = {
 
 const MENU_TABS = [
   { label: '내 장소', icon: PlaceIcon, abled: false, link: '/places' },
-  { label: '내 친구', icon: MateIcon, abled: false, link: '/mates' },
+  { label: '내 친구', icon: MateIcon, abled: true, link: '/mates' },
   { label: '내 태그', icon: TagIcon, abled: false, link: '/tags' },
   { label: '내 계정', icon: PersonIcon, abled: true, link: '/account' },
 ];
