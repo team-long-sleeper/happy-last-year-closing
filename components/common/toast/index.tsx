@@ -2,7 +2,7 @@
 
 import { useToasts } from '@/toast';
 import Icon from '../Icon';
-import { SuceessIcon, WarningIcon } from '@assets/icons';
+import { CheckIcon, WarningIcon } from '@assets/icons';
 
 export default function Toaster() {
   const toasts = useToasts();
@@ -25,7 +25,7 @@ export default function Toaster() {
               transition-all duration-300 whitespace-nowrap flex gap-1 items-center"
           >
             <div>
-              {t.type === 'SUCCESS' && <Icon icon={SuceessIcon} iconColor="success" size="s" />}
+              {t.type === 'SUCCESS' && <Icon icon={CheckIcon} iconColor="success" size="s" />}
               {t.type === 'ERROR' && <Icon icon={WarningIcon} iconColor="warning" size="s" />}
             </div>
             <div>{t.message}</div>
