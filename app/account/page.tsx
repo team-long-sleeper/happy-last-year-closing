@@ -4,12 +4,12 @@ import { BadMoodFaceIcon, CupOfTeaIcon } from '@assets/icons';
 import List from '@components/common/list';
 import DotsLoader from '@components/common/loading/DotsLoader';
 import { signOut } from 'next-auth/react';
-import Image from 'next/image';
 import ModalLayer from '@components/common/modal';
 import { useState } from 'react';
 import AccountDeleteModal from '@components/account/accountDeleteModal';
 import useGetProfileQuery from '@/query/user/useGetUserProfile.query';
 import { useLogoutMutation } from '@/query/user/useUsers.mutation';
+import ProfileImage from '@components/common/profileImage';
 
 export default function MyAccount() {
   const [openModal, setOpenModal] = useState<boolean>(false);
@@ -37,12 +37,10 @@ export default function MyAccount() {
         <div className="flex flex-col items-center pt-10 gap-6">
           <div className="relative overflow-hidden h-40 w-40 flex border border-primary rounded-full">
             {userProfile && userProfile.profileImage ? (
-              <Image
-                fill
-                src={userProfile.profileImage}
+              <ProfileImage
+                size="l"
                 alt={`${userProfile.name}의 프로필 이미지`}
-                className="absolute object-cover"
-                sizes="160px"
+                src={userProfile.profileImage}
               />
             ) : (
               <DotsLoader />
