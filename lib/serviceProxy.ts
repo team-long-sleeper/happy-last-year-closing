@@ -2,7 +2,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { serviceClient } from './axios/instances';
 import { AxiosRequestConfig } from 'axios';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 
 type ServiceFetchOpts = {
   url: string;
@@ -19,25 +19,37 @@ type StreamFetchOpts = {
   config?: { headers?: Record<string, string> };
 };
 
-export function getClientIp(req: NextRequest) {
-  const xff = req.headers.get('x-forwarded-for');
+// req.headers(NextRequest) 와 next/headers 의 ReadonlyHeaders 둘 다
+// .get(name) 을 가지므로, 공통 로직은 이 인터페이스만 의존하게 둔다.
+type HeaderLike = { get(name: string): string | null };
+
+function getClientIpFrom(source: HeaderLike) {
+  const xff = source.get('x-forwarded-for');
   if (xff) return xff.split(',')[0].trim();
-  return req.headers.get('x-real-ip') ?? null;
+  return source.get('x-real-ip') ?? null;
+}
+
+function buildForwardHeaders(source: HeaderLike) {
+  const forwarded: Record<string, string> = {};
+
+  const cookie = source.get('cookie');
+  if (cookie) forwarded.cookie = cookie;
+
+  const ua = source.get('user-agent');
+  if (ua) forwarded['user-agent'] = ua;
+
+  const ip = getClientIpFrom(source);
+  if (ip) forwarded['x-forwarded-for'] = ip;
+
+  return forwarded;
+}
+
+export function getClientIp(req: NextRequest) {
+  return getClientIpFrom(req.headers);
 }
 
 export function forwardHeaders(req: NextRequest) {
-  const headers: Record<string, string> = {};
-
-  const cookie = req.headers.get('cookie');
-  if (cookie) headers.cookie = cookie;
-
-  const ua = req.headers.get('user-agent');
-  if (ua) headers['user-agent'] = ua;
-
-  const ip = getClientIp(req);
-  if (ip) headers['x-forwarded-for'] = ip;
-
-  return headers;
+  return buildForwardHeaders(req.headers);
 }
 
 function getCookieValue(setCookie: string[] | undefined, name: string) {
@@ -85,7 +97,7 @@ type Attempt<T> =
 // 토큰 + refresh + 1회 재시도 정책만 담당하는 코어 헬퍼.
 // 실제 HTTP 호출은 attempt 콜백에 위임 → axios/fetch 어떤 클라이언트든 재사용 가능.
 async function withAuthRetry<T>(
-  req: NextRequest,
+  req: NextRequest | null,
   configHeaders: unknown,
   attempt: (authedHeaders: Record<string, string>) => Promise<Attempt<T>>,
 ): Promise<
@@ -96,7 +108,9 @@ async function withAuthRetry<T>(
   const accessToken = cookieStore.get('access_token');
   const refreshKey = cookieStore.get('refresh_key');
 
-  const baseHeaders = forwardHeaders(req);
+  // 라우트 핸들러는 req.headers, 서버 컴포넌트는 next/headers 에서 요청 헤더를 얻는다.
+  const requestHeaders = req ? req.headers : await headers();
+  const baseHeaders = buildForwardHeaders(requestHeaders);
   const filteredHeaders = filterStringHeaders(configHeaders);
 
   if (!accessToken) {
@@ -172,7 +186,7 @@ async function withAuthRetry<T>(
 
 // todo METHOD 별로 CLASS 화 할까 ???? axios 쓰는 것처럼
 export async function proxyToService(
-  req: NextRequest,
+  req: NextRequest | null,
   opts: ServiceFetchOpts,
 ): Promise<{ status: number; data?: any; headers?: any; setCookie?: string | string[] }> {
   type Ok = {
