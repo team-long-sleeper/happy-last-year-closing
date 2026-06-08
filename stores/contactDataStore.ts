@@ -1,29 +1,32 @@
+import { ContactListItem } from '@type/contacts.type';
 import { create } from 'zustand';
 
 type ContactDataState = {
-  selectedContacts: string[];
+  selectedContacts: Map<string, ContactListItem>;
 };
 
 type ContactDataStateAction = {
-  selectContacts: (id: string) => void;
+  selectContacts: (contact: ContactListItem) => void;
   cancelSelect: (id: string) => void;
   resetData: () => void;
 };
 
 const initialState = {
-  selectedContacts: [],
+  selectedContacts: new Map(),
 };
 const useContactDataStore = create<ContactDataState & ContactDataStateAction>((set) => ({
   ...initialState,
-  selectContacts: (id: string) =>
+  selectContacts: (contact: ContactListItem) =>
     set((state) => {
-      console.log(id);
-      console.log(state.selectedContacts);
-      return { selectedContacts: [...state.selectedContacts, id] };
+      const newList = new Map(state.selectedContacts);
+      newList.set(contact.id, contact);
+      return { selectedContacts: newList };
     }),
   cancelSelect: (id: string) =>
     set((state) => {
-      return { selectedContacts: state.selectedContacts.filter((c) => c !== id) };
+      const newList = new Map(state.selectedContacts);
+      newList.delete(id);
+      return { selectedContacts: newList };
     }),
   resetData: () => set({ ...initialState }),
 }));
