@@ -1,4 +1,5 @@
-import { ContactSection } from '@type/mates.types';
+import useContactDataStore from '@/stores/contactDataStore';
+import { ContactSection } from '@type/contacts.type';
 import Contact from './Contact';
 
 interface ContactListProps {
@@ -6,18 +7,32 @@ interface ContactListProps {
 }
 
 export default function ContactList({ item }: ContactListProps) {
+  const { cancelSelect, selectContacts, selectedContacts } = useContactDataStore();
+
   return (
     <div>
-      {item.map((contact, index) => {
+      {item.map((section, index) => {
         return (
           <div key={index}>
             <div className="pt-8 pb-4 ml-4">
               <div className="bg-primary text-white size-6 text-center rounded-full">
-                {contact.key}
+                {section.key}
               </div>
             </div>
-            {contact.items.map((item) => (
-              <Contact key={item.id} {...item} />
+            {section.items.map((listItem) => (
+              <Contact
+                key={listItem.id}
+                item={listItem}
+                selected={listItem.type === 'contact' && !!selectedContacts.get(listItem.id)}
+                onClick={() => {
+                  if (listItem.type !== 'contact') return;
+                  if (selectedContacts.get(listItem.id)) {
+                    cancelSelect(listItem.id);
+                  } else {
+                    selectContacts(listItem);
+                  }
+                }}
+              />
             ))}
           </div>
         );

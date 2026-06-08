@@ -37,7 +37,7 @@ export default function MateProfile({ mate, onToggleMate }: MateProfileProps) {
             </div>
           </div>
         ) : (
-          <ProfileImage size="m" alt={`${mate.name}님의 프로필 사진`} src={mate.profileImage} />
+          <ProfileImage size="m" alt={`${mate.name}님의 프로필 사진`} src={mate.image} />
         )}
       </div>
       <div className="text-body-l">{mate.name}</div>
