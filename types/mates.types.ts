@@ -2,7 +2,7 @@ import { ComponentType, SVGProps } from 'react';
 export interface Mate {
   id: string;
   name: string;
-  profileImage: string;
+  image: string;
   social?: Social[] | null;
 }
 

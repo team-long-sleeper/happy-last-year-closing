@@ -1,4 +1,4 @@
-import { proxyToService } from '@/lib/serviceProxy';
+import { applySetCookie, proxyToService } from '@/lib/serviceProxy';
 import { NextRequest, NextResponse } from 'next/server';
 
 export async function GET(req: NextRequest) {
@@ -30,4 +30,16 @@ export async function POST(req: NextRequest) {
   });
 
   return NextResponse.json(data, { status });
+}
+
+export async function DELETE(req: NextRequest) {
+  const body = await req.json();
+
+  const { data, status, setCookie } = await proxyToService(req, {
+    url: '/friends',
+    method: 'DELETE',
+    body: { ...body },
+  });
+
+  return applySetCookie(NextResponse.json(data, { status }), setCookie);
 }

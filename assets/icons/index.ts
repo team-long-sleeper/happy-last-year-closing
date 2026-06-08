@@ -8,7 +8,7 @@ import ImageIcon from '@assets/icons/image.svg';
 import CloseIcon from '@assets/icons/close.svg';
 import SearchIcon from '@assets/icons/search.svg';
 import WriteIcon from '@assets/icons/create.svg';
-import SuceessIcon from '@assets/icons/check.svg';
+import CheckIcon from '@assets/icons/check.svg';
 import WarningIcon from '@assets/icons/warning.svg';
 import DeleteIcon from '@assets/icons/delete.svg';
 import ListIcon from '@assets/icons/list.svg';
@@ -32,7 +32,7 @@ export {
   CloseIcon,
   SearchIcon,
   WriteIcon,
-  SuceessIcon,
+  CheckIcon,
   WarningIcon,
   DeleteIcon,
   ListIcon,

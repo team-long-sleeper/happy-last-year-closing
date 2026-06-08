@@ -1,7 +1,7 @@
 import { Mate } from '@/types/mates.types';
 import { CloseIcon } from '@assets/icons';
 import Icon from '@common/Icon';
-import Image from 'next/image';
+import ProfileImage from '@components/common/profileImage';
 import React, { useState } from 'react';
 
 interface MateProfileProps {
@@ -37,13 +37,7 @@ export default function MateProfile({ mate, onToggleMate }: MateProfileProps) {
             </div>
           </div>
         ) : (
-          <Image
-            src={mate.profileImage}
-            alt={`${mate.name}님의 프로필 사진`}
-            fill
-            className="object-cover absolute"
-            sizes="68px"
-          />
+          <ProfileImage size="m" alt={`${mate.name}님의 프로필 사진`} src={mate.image} />
         )}
       </div>
       <div className="text-body-l">{mate.name}</div>
