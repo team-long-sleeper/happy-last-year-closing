@@ -20,6 +20,8 @@ export default function ProfileImage({ size, src, alt }: ProfileImageProps) {
     l: '160px',
   };
 
+  const sizeValue = parseInt(imageSize[size], 10);
+
   const onError = () => {
     setIsError(true);
   };
@@ -29,14 +31,16 @@ export default function ProfileImage({ size, src, alt }: ProfileImageProps) {
   }
 
   return (
-    <Image
-      width={40}
-      height={40}
-      src={src}
-      alt={alt}
-      className="absolute object-cover"
-      sizes={imageSize[size]}
-      onError={onError}
-    />
+    <div>
+      <Image
+        width={sizeValue}
+        height={sizeValue}
+        src={src}
+        alt={alt}
+        className="object-cover rounded-full bg-gray-sub"
+        sizes={imageSize[size]}
+        onError={onError}
+      />
+    </div>
   );
 }
